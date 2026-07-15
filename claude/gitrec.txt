@@ -1,0 +1,498 @@
+jkjkjlGIT kjkjjkjhhjkkjhkjhkjhjhkjhkjk& GITHUB
+Complete Study Documentation
+Cognizant Internship Interview Prep  |  All Concepts + 100 Q&A
+ 
+PART 1: CORE CONCEPTS
+1. Git vs GitHub
+Git is the tool (runs on your computer). GitHub is the website that hosts your Git repositories online.
+2. What is Origin?
+origin is just a nickname (alias) for the URL of your remote repository.
+Instead of typing this every time:
+git push https://github.com/yourname/portfolio.git main
+You save that URL under the name origin once:
+git remote add origin https://github.com/yourname/portfolio.git
+Now you just type:
+git push origin main
+Why "origin"? — It's not a special Git keyword, it's just a convention. When you git clone a repo, Git automatically names the source URL as "origin". You could name it anything:
+git remote add myserver https://github.com/yourname/portfolio.git
+git push myserver main   # works exactly the same
+But everyone uses 'origin' by convention, so stick with it.
+Simple mental model:
+Your Computer (local)  <-->  origin  <-->  GitHub
+origin = the GitHub repo URL, just with a short name.
+3. git pull vs git pull --rebase
+Say remote has commit C, you have commit D locally:
+Remote:  A --> B --> C
+You:     A --> B --> D  (your local commit)
+git pull (merge):
+A --> B --> C --> M   (M = ugly merge commit joining C and D)
+              ^
+         D
+Creates an extra merge commit. History looks messy.
+git pull --rebase:
+A --> B --> C --> D   (your D is replayed ON TOP of C)
+No merge commit. Clean straight line. Looks like you wrote D after C.
+The difference is just about history shape:
+git pull       -> Your changes lost? NO  -> History: Messy (merge commit)
+git pull --rebase -> Your changes lost? NO  -> History: Clean (straight line)
+Simple way to remember:
+pull = 'mix our work together' --> merge bubble
+pull --rebase = 'let me pretend I started from the latest code' --> straight line
+Your changes are SAFE in both cases. Rebase just makes the history look cleaner.
+4. Standard Git Workflow (The Big Picture)
+Step 1: Start a repo or clone an existing one
+git init / git clone <url>
+Step 2: Create and switch to a feature branch
+git branch feature/my-feature && git checkout feature/my-feature
+Step 3: Stage and commit your changes
+git add . && git commit -m 'feat: message'
+Step 4: Push branch to remote
+git push origin feature/my-feature
+Step 5: Merge back to main after PR review
+git checkout main && git merge feature/my-feature
+5. All Git Commands Reference
+Setup & Initialization
+git config --global user.name "Your Name"  —  Set your global username — stored in ~/.gitconfig
+git config --global user.email "you@email.com"  —  Set your global email — used in every commit
+git config --list  —  View all your Git configuration values
+git config --global core.editor "code --wait"  —  Set VS Code as default editor
+git init  —  Initialize a new Git repo — creates .git directory
+git init my-project  —  Create a new folder and initialize a repo inside it
+git clone https://github.com/user/repo.git  —  Copy a remote repo to your local machine
+git clone https://github.com/user/repo.git my-folder  —  Clone into a custom folder name
+git clone --depth 1 https://github.com/user/repo.git  —  Shallow clone — only latest snapshot, faster
+Staging & Committing
+git status  —  Show working tree status — what's staged, modified, untracked
+git add index.html  —  Stage a specific file
+git add .  —  Stage all changes in current directory
+git add -p  —  Interactively stage chunks of changes (hunk by hunk)
+git add -A  —  Stage all changes including deletions everywhere
+git diff  —  Show unstaged changes (working tree vs index)
+git diff --staged  —  Show staged changes (index vs last commit)
+git diff HEAD  —  Show all changes (staged + unstaged) vs last commit
+git diff main..feature  —  Compare two branches
+git commit -m "feat: add login page"  —  Commit with inline message
+git commit -am "fix: typo in header"  —  Stage all tracked files and commit in one step
+git commit --amend -m "corrected message"  —  Rewrite the last commit message
+git commit --amend --no-edit  —  Add staged changes to last commit without changing message
+git restore index.html  —  Discard unstaged changes in a file
+git restore --staged index.html  —  Unstage a file
+git rm file.txt  —  Remove file from repo AND working directory
+git rm --cached file.txt  —  Stop tracking a file but keep it locally
+git mv old.txt new.txt  —  Rename/move a file and stage the change
+Branching & Merging
+git branch  —  List all local branches. * marks the current one
+git branch -a  —  List all branches including remote-tracking branches
+git branch feature/login  —  Create a new branch
+git branch -d feature/login  —  Delete a merged branch (safe delete)
+git branch -D feature/login  —  Force-delete a branch even if unmerged
+git branch -m old-name new-name  —  Rename a branch
+git checkout feature/login  —  Switch to an existing branch
+git checkout -b feature/login  —  Create AND switch to a new branch in one command
+git switch main  —  Modern way to switch branches
+git switch -c feature/login  —  Modern way to create and switch branch
+git merge feature/login  —  Merge a branch into current branch
+git merge --no-ff feature/login  —  Force a merge commit even if fast-forward is possible
+git merge --squash feature/login  —  Squash all branch commits into one staged change
+git merge --abort  —  Abort a merge in progress
+git mergetool  —  Open a visual tool to resolve merge conflicts
+Remote Repositories
+git remote -v  —  List all remote connections with their URLs
+git remote add origin https://github.com/user/repo.git  —  Add a remote called 'origin'
+git remote remove origin  —  Remove a remote connection
+git remote rename origin upstream  —  Rename a remote
+git remote set-url origin https://new-url.git  —  Change the URL of an existing remote
+git fetch origin  —  Download remote changes WITHOUT merging
+git fetch --all  —  Fetch from all remotes
+git fetch --prune  —  Fetch and remove references to deleted remote branches
+git pull  —  Fetch + merge from tracking remote branch
+git pull --rebase  —  Fetch + rebase instead of merge — cleaner linear history
+git pull origin main  —  Pull from a specific remote and branch
+git push origin main  —  Push local main to remote origin
+git push -u origin feature/login  —  Push and set upstream tracking
+git push --force-with-lease  —  Force push safely — fails if someone else pushed
+git push origin --delete feature/login  —  Delete a remote branch
+git push origin --tags  —  Push all local tags to remote
+Inspection & Logging
+git log  —  Show commit history with full details
+git log --oneline  —  Compact one-line-per-commit view
+git log --oneline --graph --all  —  Visual branch graph — see all branches and merges
+git log --author="John"  —  Filter commits by author name
+git log --since="2 weeks ago"  —  Show commits in a time range
+git log -p index.html  —  Show patch (diff) for each commit on a file
+git log --grep="fix"  —  Search commit messages for a keyword
+git log -n 5  —  Show only the last 5 commits
+git log --stat  —  Show files changed and insertion/deletion counts per commit
+git show abc1234  —  Show full details of a specific commit by hash
+git show HEAD  —  Show the latest commit
+git show HEAD~2  —  Show the commit 2 steps before HEAD
+git shortlog -sn  —  Summary of commits by contributor
+Undoing & Resetting
+git revert abc1234  —  Create a new commit that undoes a previous commit (SAFE)
+git revert HEAD  —  Revert the last commit
+git revert HEAD~3..HEAD  —  Revert last 3 commits (range)
+git reset --soft HEAD~1  —  Undo last commit — keep changes staged
+git reset --mixed HEAD~1  —  Undo last commit — keep changes unstaged (default)
+git reset --hard HEAD~1  —  Undo last commit AND discard all changes — DESTRUCTIVE
+git reset --hard origin/main  —  Reset local branch to match remote exactly
+git clean -fd  —  Delete untracked files and directories — DESTRUCTIVE
+git clean -n  —  Dry run — show what would be deleted without deleting
+git reflog  —  Show history of HEAD movements — recover lost commits
+Rebase & Cherry-Pick
+git rebase main  —  Rebase current branch onto main
+git rebase -i HEAD~3  —  Interactive rebase — squash, reword, reorder last 3 commits
+git rebase --abort  —  Cancel a rebase in progress
+git rebase --continue  —  Continue rebase after resolving conflicts
+git rebase --skip  —  Skip the current conflicting commit during rebase
+git cherry-pick abc1234  —  Apply a specific commit from another branch
+git cherry-pick abc1234 def5678  —  Cherry-pick multiple commits
+git cherry-pick abc1234..def5678  —  Cherry-pick a range of commits
+git cherry-pick --no-commit abc1234  —  Apply changes without committing (stage only)
+Tagging
+git tag  —  List all tags
+git tag v1.0.0  —  Create a lightweight tag at current commit
+git tag -a v1.0.0 -m "Release v1.0.0"  —  Create an annotated tag (with tagger info, date, message)
+git tag -a v1.0.0 abc1234  —  Tag a specific past commit
+git show v1.0.0  —  Show info about a tag
+git push origin v1.0.0  —  Push a specific tag to remote
+git push origin --tags  —  Push all local tags to remote
+git tag -d v1.0.0  —  Delete a local tag
+git push origin --delete v1.0.0  —  Delete a remote tag
+git checkout v1.0.0  —  Checkout code at a tag (detached HEAD state)
+Stashing
+git stash  —  Save uncommitted changes to a temporary stack
+git stash push -m "WIP: login form"  —  Stash with a descriptive message
+git stash list  —  List all stashed changesets
+git stash pop  —  Apply the most recent stash and remove it from list
+git stash apply stash@{2}  —  Apply a specific stash without removing it
+git stash drop stash@{1}  —  Delete a specific stash
+git stash clear  —  Delete ALL stashes (irreversible)
+git stash show -p  —  Show diff of the most recent stash
+git stash branch feature/login  —  Create a new branch from a stash
+git stash push --include-untracked  —  Also stash untracked files (-u shorthand)
+Config & Aliases
+git config --global alias.st status  —  Create alias: 'git st' runs 'git status'
+git config --global alias.co checkout  —  Create alias: 'git co' for checkout
+git config --global alias.lg "log --oneline --graph --all"  —  Visual log alias
+git config --global merge.tool vscode  —  Set VS Code as merge conflict resolution tool
+git config --global pull.rebase true  —  Always rebase on pull instead of merge
+git config --global init.defaultBranch main  —  Set default branch name to 'main'
+git config --global --edit  —  Open global .gitconfig in your default editor
+git check-ignore -v file.txt  —  Check if and why a file is being ignored
+Debugging (bisect, blame)
+git blame index.html  —  Show who last modified each line of a file and when
+git blame -L 10,25 index.html  —  Blame only lines 10-25 of a file
+git bisect start  —  Start a binary search to find which commit introduced a bug
+git bisect bad  —  Mark current commit as bad (has the bug)
+git bisect good v1.0.0  —  Mark a known good commit/tag (no bug)
+git bisect reset  —  End bisect session and return to original HEAD
+git grep "function login"  —  Search for a string in tracked files
+git grep -n "TODO"  —  Search with line numbers
+git log -S "functionName"  —  Find commits that added or removed a specific string
+git log --follow -p index.html  —  Track complete history of a file including renames
+ 
+PART 2: TOP 100 INTERVIEW QUESTIONS & ANSWERS
+SECTION 1 — Basic Level (Q1–Q30) — Will definitely ask these
+Q1. What is Git?
+Git is a distributed version control system that tracks changes in your code, lets multiple people collaborate, and keeps full history of every change.
+Q2. What is the difference between Git and GitHub?
+Git is the tool (runs on your computer). GitHub is the website that hosts your Git repositories online.
+Q3. What is a repository?
+A folder tracked by Git that stores all your project files + complete history of changes.
+Q4. What is the difference between local and remote repository?
+Local = on your computer. Remote = on GitHub/server. You work locally and push to remote.
+Q5. What is git init?
+Creates a new empty Git repository in your current folder (creates hidden .git folder).
+Q6. What is git clone?
+Downloads a remote repository to your local machine with full history.
+Q7. What is git status?
+Shows which files are modified, staged, or untracked in your working directory.
+Q8. What is git add?
+Moves changes from working directory to staging area (prepares them for commit).
+Q9. What is the staging area?
+A middle area between your working directory and commit. You decide exactly what goes into the next commit.
+Q10. What is git commit?
+Saves staged changes permanently to repository history with a message.
+Q11. What is git push?
+Uploads your local commits to the remote repository on GitHub.
+Q12. What is git pull?
+Downloads remote changes and merges them into your local branch.
+Q13. What is git fetch?
+Downloads remote changes but does NOT merge — just updates your remote-tracking branches.
+Q14. Difference between git pull and git fetch?
+git fetch = download only. git pull = download + merge. Fetch is safer.
+Q15. What is a branch?
+An independent line of development. Like a copy of the code where you can work without affecting main.
+Q16. Why do we use branches?
+To work on features/fixes without breaking the main working code. Each developer works on their own branch.
+Q17. What is git branch?
+Command to create, list, or delete branches.
+Q18. What is git checkout?
+Switch between branches or restore files.
+Q19. What is git merge?
+Combines changes from one branch into another.
+Q20. What is a merge conflict?
+When two people edit the same line of the same file — Git can't decide which version to keep, so you fix it manually.
+Q21. How do you resolve a merge conflict?
+Open the conflicted file, look for <<<<<<, =======, >>>>>>> markers, keep the correct code, delete markers, then git add and git commit.
+Q22. What is git log?
+Shows history of all commits with author, date, and message.
+Q23. What is git diff?
+Shows exactly what lines changed between working directory and staged/committed version.
+Q24. What is .gitignore?
+A file listing filenames/patterns that Git should NOT track (like node_modules, .env, passwords).
+Q25. What is origin?
+A nickname/alias for your remote repository URL on GitHub. Just a shortcut so you don't type the full URL every time.
+Q26. What is HEAD?
+A pointer that shows which commit you're currently on. Usually points to the latest commit of your current branch.
+Q27. What is git remote?
+Command to manage connections to remote repositories.
+Q28. How do you create and switch to a new branch in one command?
+git checkout -b feature/login   or   git switch -c feature/login
+Q29. What is git rm?
+Removes a file from both the working directory and Git tracking.
+Q30. What is the difference between git rm and just deleting a file?
+Just deleting removes from folder but Git still tracks it as deleted. git rm stages the deletion properly for commit.
+
+SECTION 2 — Intermediate Level (Q31–Q65) — Very likely to ask
+Q31. What is git stash?
+Temporarily saves your uncommitted changes and cleans working directory so you can switch branches or work on something else.
+Q32. Difference between git stash pop and git stash apply?
+pop = apply stash AND remove it from stash list. apply = apply stash but KEEP it in list.
+Q33. What is git rebase?
+Moves your commits to start from a different base commit. Makes history a clean straight line instead of merge bubbles.
+Q34. Difference between merge and rebase?
+Merge creates an extra merge commit and shows fork in history. Rebase replays commits on top — clean straight line. Same result, different history shape.
+Q35. What is git revert?
+Creates a NEW commit that undoes a previous commit. Safe because it doesn't rewrite history.
+Q36. What is git reset?
+Moves HEAD backwards to a previous commit. Can delete commits from history.
+Q37. Difference between git revert and git reset?
+Revert = safe, adds a new undo commit, good for shared branches. Reset = rewrites history, dangerous on shared branches.
+Q38. Difference between git reset --soft, --mixed, --hard?
+--soft = undo commit, keep changes staged. --mixed = undo commit, keep changes unstaged. --hard = undo commit, DELETE all changes.
+Q39. What is git cherry-pick?
+Apply a specific commit from one branch to another branch without merging the whole branch.
+Q40. What is a fast-forward merge?
+When the branch being merged has no diverging history — Git just moves the pointer forward. No merge commit created.
+Q41. What is git pull --rebase?
+Fetches remote changes and replays your local commits on top instead of creating a merge commit.
+Q42. What is a detached HEAD state?
+When HEAD points directly to a commit instead of a branch. Changes made here are not on any branch and can be lost.
+Q43. What is git reflog?
+Shows history of every HEAD movement — even reset/deleted commits. Used to recover lost commits.
+Q44. What is git blame?
+Shows who last changed each line of a file and when. Used to find who wrote specific code.
+Q45. What is git bisect?
+Binary search through commits to find which commit introduced a bug.
+Q46. What is a tag in Git?
+A permanent label on a specific commit — usually used for release versions like v1.0.0.
+Q47. Difference between lightweight and annotated tag?
+Lightweight = just a pointer to commit. Annotated = has extra info like tagger name, date, message (recommended).
+Q48. What is git shortlog?
+Shows commits grouped by author — useful to see each person's contribution.
+Q49. What is git clean?
+Removes untracked files from working directory. git clean -fd deletes untracked files and folders.
+Q50. What is the difference between git fetch and git pull in a team setting?
+In teams, always fetch first to see what changed, then decide to merge or rebase. Pulling directly can cause unexpected conflicts.
+Q51. What is a remote tracking branch?
+A local reference that tracks the state of a remote branch. Example: origin/main is your local copy of GitHub's main.
+Q52. What is git merge --no-ff?
+Forces a merge commit even when fast-forward is possible — preserves the fact that a feature branch existed.
+Q53. What is git commit --amend?
+Modifies the last commit — change message or add forgotten files. Don't use on pushed commits.
+Q54. What is git add -p?
+Interactively stage specific chunks (parts) of changes instead of entire files.
+Q55. What does git push -u origin main mean?
+Push to remote AND set origin/main as the upstream tracking branch so future git push works without arguments.
+Q56. How do you delete a remote branch?
+git push origin --delete branch-name
+Q57. What is a pull request (PR)?
+A request to merge your branch into main on GitHub. Allows code review before merging. Standard team workflow.
+Q58. What is forking?
+Creating your own copy of someone else's repository on GitHub. Common in open source contributions.
+Q59. Difference between fork and clone?
+Fork = copy on GitHub (server side). Clone = copy on your computer (local).
+Q60. What is git restore?
+Modern command to discard working directory changes (git restore file) or unstage (git restore --staged file).
+Q61. What is the difference between git switch and git checkout?
+git switch is the modern command only for switching/creating branches. git checkout is older and does multiple things (branches + files).
+Q62. What is git log --oneline --graph --all?
+Shows a visual text graph of all branches and commits — very useful to understand repository history.
+Q63. How do you undo a git add before committing?
+git restore --staged filename   or   git reset HEAD filename
+Q64. What is git grep?
+Search for a string inside all tracked files in the repository.
+Q65. What happens if you push to a branch someone else is working on?
+Their next pull will have conflicts if you edited the same files. Always communicate and use separate branches.
+
+SECTION 3 — Advanced Level (Q66–Q85) — May ask for strong interns
+Q66. What is interactive rebase?
+git rebase -i HEAD~3 — lets you squash, reorder, reword, or delete last N commits before pushing.
+Q67. What is squashing commits?
+Combining multiple commits into one clean commit. Done with interactive rebase. Makes history cleaner.
+Q68. What is git worktree?
+Lets you check out multiple branches in separate folders at the same time — without switching branches.
+Q69. What is git submodule?
+A Git repo inside another Git repo. Used when your project depends on another project's code.
+Q70. What is git stash branch?
+Creates a new branch from a stash — useful when your stashed changes grew into a feature.
+Q71. What is the difference between merge conflict and rebase conflict?
+Same concept, different moment. Merge conflict happens once. Rebase conflict can happen at each replayed commit.
+Q72. What is git push --force-with-lease?
+Safer force push — it fails if someone else pushed to the branch since your last fetch. Prevents overwriting others' work.
+Q73. What is git log -S?
+Pickaxe search — finds commits that added or removed a specific string. Useful for finding when a function was deleted.
+Q74. What is a shallow clone?
+git clone --depth 1 — downloads only the latest snapshot without full history. Faster for large repos.
+Q75. What is git rerere?
+Reuse Recorded Resolution — Git remembers how you resolved a conflict and applies it automatically next time.
+Q76. What is HEAD~1 vs HEAD^1?
+Both mean one commit before HEAD. ~ goes back N generations. ^ specifies parent in merge commits.
+Q77. What is the difference between origin/main and main?
+main = your local branch. origin/main = your local copy of GitHub's main (updated on fetch/pull).
+Q78. How do you recover a deleted branch?
+Use git reflog to find the commit hash, then git checkout -b branch-name <hash>.
+Q79. What is git archive?
+Exports your repository as a zip/tar file without the .git history. Used for releases.
+Q80. What is git notes?
+Attach extra information to commits without modifying the commit itself.
+Q81. What is the difference between rebase and merge in terms of team usage?
+Merge = safe for shared branches, preserves context. Rebase = good for local cleanup before pushing, never rebase shared branches.
+Q82. What is git config --global pull.rebase true?
+Sets rebase as default behavior for all git pull commands so you never get merge bubbles.
+Q83. What is git log --follow?
+Tracks history of a file even after it was renamed.
+Q84. What is the .git folder?
+Hidden folder created by git init — contains all history, config, objects, references. Deleting it removes all Git tracking.
+Q85. What is a bare repository?
+A repo without a working directory — only the .git contents. Used on servers. Created with git init --bare.
+
+SECTION 4 — Scenario / Practical Questions (Q86–Q100) — Cognizant loves these
+Q86. You committed to main by mistake. What do you do?
+git reset --soft HEAD~1 --> creates a new branch --> commit there instead.
+Q87. You pushed wrong code to GitHub. How do you fix it?
+git revert HEAD --> push the revert commit. Never force push on shared branches.
+Q88. Your teammate's push is blocking your push. What do you do?
+git pull --rebase origin main --> resolve any conflicts --> then push.
+Q89. You're in the middle of a feature and urgently need to fix a bug on main. What do you do?
+git stash --> switch to main --> create hotfix branch --> fix --> merge --> come back --> git stash pop.
+Q90. How do you bring one specific commit from another branch without merging the whole branch?
+git cherry-pick <commit-hash>
+Q91. You accidentally ran git reset --hard and lost work. How to recover?
+git reflog --> find the lost commit hash --> git checkout -b recovery <hash>
+Q92. How do you make your feature branch up to date with main?
+git checkout feature/login --> git rebase main (or git merge main)
+Q93. What is your typical Git workflow in a team project?
+Clone --> create feature branch --> commit regularly --> pull --rebase --> push --> raise PR --> code review --> merge.
+Q94. How do you check what changed in the last commit?
+git show HEAD   or   git log -p -1
+Q95. How do you find which commit broke the build?
+git bisect start --> git bisect bad --> git bisect good <last-working-tag> --> Git finds it automatically.
+Q96. How do you see all commits by a specific person?
+git log --author="Nikhil"
+Q97. How do you remove a file from Git but keep it on your computer?
+git rm --cached filename --> add it to .gitignore --> commit.
+Q98. Difference between git pull origin main and just git pull?
+git pull origin main = explicit remote and branch. git pull = uses tracked upstream (works after git push -u).
+Q99. What is Conventional Commits?
+A standard for commit messages: feat:, fix:, docs:, chore: etc. Cognizant and most companies follow this.
+Q100. Why is Git important in a company like Cognizant?
+Multiple developers work on same codebase. Git prevents overwriting each other's work, tracks who changed what, allows rollback if something breaks, and enables code review through PRs before merging to production.
+ 
+PART 3: ADDITIONAL IMPORTANT TOPICS (Not covered above — Study these too!)
+1. Conventional Commits Format
+Most companies including Cognizant follow this standard for commit messages:
+feat:     a new feature
+fix:      a bug fix
+docs:     documentation changes only
+style:    formatting, missing semicolons (no logic change)
+refactor: code change that is not a fix or feature
+test:     adding or fixing tests
+chore:    build process, dependency updates
+Examples:
+git commit -m "feat: add user login page"
+git commit -m "fix: correct email validation bug"
+git commit -m "docs: update README with setup steps"
+2. Git Branching Strategies (Important for interviews)
+Git Flow — most popular strategy:
+•	main — production code only
+•	develop — integration branch
+•	feature/* — new features
+•	hotfix/* — urgent production fixes
+•	release/* — release preparation
+Trunk Based Development — used by big companies:
+•	Everyone commits to main (trunk) frequently
+•	Short-lived feature branches (1-2 days max)
+•	Feature flags to hide incomplete features
+3. .gitignore Patterns — Common Examples
+node_modules/      # ignore entire folder
+*.log               # ignore all .log files
+.env                # ignore environment variables file
+dist/               # ignore build output
+.DS_Store           # ignore Mac system files
+*.class             # ignore Java compiled files
+Create .gitignore before first commit. If you already committed a file, use git rm --cached filename to stop tracking it.
+4. SSH vs HTTPS for GitHub
+HTTPS — easier to set up, asks for username/password (or token):
+git clone https://github.com/user/repo.git
+SSH — more secure, uses key pair, no password needed after setup:
+git clone git@github.com:user/repo.git
+Companies prefer SSH. Set up with: ssh-keygen -t ed25519 -C 'your@email.com'  then add public key to GitHub Settings.
+5. git rebase -i (Interactive Rebase) — Cheat Sheet
+When you run git rebase -i HEAD~3 you get an editor with options:
+pick  abc1234  first commit
+pick  def5678  second commit
+pick  ghi9012  third commit
+
+# Commands:
+# pick   = keep commit as is
+# reword = keep commit but edit message
+# squash = meld into previous commit
+# fixup  = like squash but discard message
+# drop   = remove commit entirely
+Most common use: squash multiple WIP commits before pushing to a clean single commit.
+6. Resolving Merge Conflicts — Step by Step
+When conflict happens, Git marks the file like this:
+<<<<<<< HEAD
+your version of the line
+=======
+their version of the line
+>>>>>>> feature/login
+Steps to resolve:
+•	Open the conflicted file
+•	Delete the <<<<<<, =======, >>>>>>> markers
+•	Keep the correct version (yours, theirs, or a mix)
+•	Save the file
+•	git add filename
+•	git commit (no -m needed, Git auto-fills message)
+7. GitHub Features You Should Know
+•	Pull Request (PR) — request to merge your branch, allows code review
+•	Issues — track bugs and feature requests
+•	Actions — CI/CD automation (auto-run tests on push)
+•	Fork — copy someone's repo to your account
+•	Star — bookmark a repo
+•	Watch — get notifications for a repo
+•	README.md — shown on repo homepage, write in Markdown
+•	Branch protection rules — prevent direct push to main
+8. Important Git Concepts Summary Table
+Concept	What It Means
+Working Directory	Where you edit files — not yet tracked by Git
+Staging Area (Index)	Middle ground — files git add-ed, ready to commit
+Local Repository	Your .git folder — stores all commits locally
+Remote Repository	GitHub — shared repo for team collaboration
+HEAD	Pointer to your current commit/branch
+origin	Alias/nickname for your remote repo URL
+main/master	Default primary branch name
+Upstream	The tracked remote branch (set with git push -u)
+Detached HEAD	HEAD points to a commit directly, not a branch
+Fast-forward	Merge without a merge commit (straight history)
+9. Quick Interview Tips for Cognizant
+•	Always explain with examples — say 'when I did git pull --rebase I saw the history become a straight line'
+•	Know questions 1-30 perfectly — basics are asked 100%
+•	Questions 86-100 are asked as 'tell me a situation where...' — answer with real things you practiced
+•	Mention the workflow — clone --> branch --> commit --> push --> PR — shows you understand team Git
+•	Know the difference between revert (safe) and reset (destructive) — very commonly asked
+•	Be ready to explain origin, HEAD, staging area clearly — interviewers love these
+
+All the best for your Cognizant interview! You got this! 
